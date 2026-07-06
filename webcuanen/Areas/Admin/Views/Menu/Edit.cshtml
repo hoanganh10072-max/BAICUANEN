@@ -1,0 +1,35 @@
+@using webcuanen.Models
+@model Menu
+@{ ViewBag.Title = "Sửa menu"; }
+<div class="card">
+    <div class="card-header"><h3>Sửa menu: @Model.TenMenu</h3></div>
+    @if (ViewBag.Error != null){<div class="alert alert-error">@ViewBag.Error</div>}
+    @using (Html.BeginForm("Edit", "Menu", FormMethod.Post))
+    {
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="MaMenu" value="@Model.MaMenu" />
+        <div class="form-group">
+            <label>Tên menu *</label>
+            <input type="text" name="TenMenu" class="form-control" value="@Model.TenMenu" required />
+        </div>
+        <div class="form-group">
+            <label>Đường dẫn (URL) *</label>
+            <input type="text" name="Url" class="form-control" value="@Model.Url" required />
+            <small style="color:#666;">Bắt đầu bằng <code>/</code>.</small>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label>Thứ tự hiển thị</label>
+                <input type="number" name="ThuTu" class="form-control" value="@Model.ThuTu" />
+            </div>
+            <div class="form-group">
+                <label>&nbsp;</label>
+                <div>
+                    <label><input type="checkbox" name="HienThi" value="true" @(Model.HienThi ? "checked" : "") /> Hiển thị trên navbar</label>
+                </div>
+            </div>
+        </div>
+        <button type="submit" class="btn btn-primary">Cập nhật</button>
+        <a href="@Url.Action("Index")" class="btn">Hủy</a>
+    }
+</div>

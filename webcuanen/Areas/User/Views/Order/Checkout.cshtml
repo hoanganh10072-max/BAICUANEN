@@ -1,0 +1,58 @@
+@using webcuanen.Models
+@model KhachHang
+@{
+    ViewBag.Title = "Thanh toán";
+    var cart = ViewBag.Cart as GioHang;
+}
+
+<h1 class="page-title">Thanh toán đơn hàng</h1>
+
+@if (ViewBag.Error != null)
+{
+    <div class="alert alert-error">@ViewBag.Error</div>
+}
+
+<div class="checkout-grid">
+    <div class="checkout-form">
+        <h3>Thông tin giao hàng</h3>
+        @using (Html.BeginForm("Checkout", "Order", FormMethod.Post))
+        {
+            @Html.AntiForgeryToken()
+            <div class="form-group">
+                <label>Họ tên người nhận *</label>
+                <input type="text" name="hoTenNhan" class="form-control" value="@Model.HoTen" required />
+            </div>
+            <div class="form-group">
+                <label>Số điện thoại *</label>
+                <input type="text" name="sdtNhan" class="form-control" value="@Model.SDT" required />
+            </div>
+            <div class="form-group">
+                <label>Địa chỉ giao hàng *</label>
+                <textarea name="diaChiGiao" class="form-control" rows="2" required>@Model.DiaChi</textarea>
+            </div>
+            <div class="form-group">
+                <label>Ghi chú</label>
+                <textarea name="ghiChu" class="form-control" rows="2"></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary btn-lg">Xác nhận đặt hàng</button>
+        }
+    </div>
+
+    <div class="checkout-summary">
+        <h3>Đơn hàng của bạn</h3>
+        <table class="summary-table">
+            @foreach (var it in cart.Items)
+            {
+                <tr>
+                    <td>@it.TenSP <br /><small>SL: @it.SoLuong</small></td>
+                    <td>@it.ThanhTien.ToString("N0") đ</td>
+                </tr>
+            }
+            <tr class="total-row">
+                <td>Tổng cộng</td>
+                <td><b>@cart.TongTien.ToString("N0") đ</b></td>
+            </tr>
+        </table>
+        <p><em>Hình thức: Thanh toán khi nhận hàng (COD)</em></p>
+    </div>
+</div>

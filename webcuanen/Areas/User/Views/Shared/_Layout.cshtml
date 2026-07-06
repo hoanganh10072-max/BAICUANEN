@@ -1,0 +1,102 @@
+@using webcuanen.Models
+@{
+    var gioHang = Session["GioHang"] as GioHang;
+    var soLuongGH = gioHang == null ? 0 : gioHang.TongSoLuong;
+    var khachHang = Session["KhachHang"] as KhachHang;
+    var loaiSPs = LoaiSP.GetAll();
+    var mainMenu = Menu.GetVisible();
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewBag.Title - Vật Liệu Xây Dựng</title>
+    <link rel="stylesheet" href="~/Content/user.css" />
+</head>
+<body>
+    <header class="site-header">
+        <div class="topbar">
+            <div class="container">
+                <span>Hotline: 0912 345 678 | Email: cuanen@@vlxd.vn</span>
+                <span class="pull-right">
+                    @if (khachHang != null)
+                    {
+                        <span>Xin chào, <b>@khachHang.HoTen</b></span>
+                        <span> | </span>
+                        <a href="@Url.Action("Profile", "Account")">Tài khoản</a>
+                        <span> | </span>
+                        <a href="@Url.Action("History", "Order")">Đơn hàng của tôi</a>
+                        <span> | </span>
+                        <a href="@Url.Action("Logout", "Account")">Đăng xuất</a>
+                    }
+                    else
+                    {
+                        <a href="@Url.Action("Login", "Account")">Đăng nhập</a>
+                        <span> | </span>
+                        <a href="@Url.Action("Register", "Account")">Đăng ký</a>
+                    }
+                </span>
+            </div>
+        </div>
+        <div class="main-header">
+            <div class="container">
+                <a href="@Url.Action("Index", "Home")" class="logo">
+                    <span class="logo-icon">🏗️</span>
+                    <span class="logo-text">VLXD Cửa Nên</span>
+                </a>
+                <form action="@Url.Action("Search", "Product")" method="get" class="search-box">
+                    <input type="text" name="keyword" placeholder="Tìm sản phẩm..." value="@ViewBag.Keyword" />
+                    <button type="submit">🔍</button>
+                </form>
+                <a href="@Url.Action("Index", "Cart")" class="cart-box">
+                    🛒 Giỏ hàng <span class="cart-count">@soLuongGH</span>
+                </a>
+            </div>
+        </div>
+        <nav class="main-nav">
+            <div class="container">
+                <ul>
+                    @foreach (var mi in mainMenu)
+                    {
+                        <li><a href="@mi.Url">@mi.TenMenu</a></li>
+                    }
+                    <li><a href="@Url.Action("Index", "Product")">Sản phẩm</a></li>
+                </ul>
+            </div>
+        </nav>
+    </header>
+
+    <main class="container main-content">
+        @if (TempData["Msg"] != null)
+        {
+            <div class="alert alert-success">@TempData["Msg"]</div>
+        }
+        @RenderBody()
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            <div class="footer-cols">
+                <div>
+                    <h4>VLXD Cửa Nên</h4>
+                    <p>Chuyên cung cấp vật liệu xây dựng giá tốt.</p>
+                </div>
+                <div>
+                    <h4>Liên hệ</h4>
+                    <p>Địa chỉ: 123 Đường ABC, Q.1, TP.HCM</p>
+                    <p>Điện thoại: 0912 345 678</p>
+                    <p>Email: cuanen@@vlxd.vn</p>
+                </div>
+                <div>
+                    <h4>Chính sách</h4>
+                    <p><a href="#">Chính sách giao hàng</a></p>
+                    <p><a href="#">Chính sách đổi trả</a></p>
+                    <p><a href="#">Bảo mật thông tin</a></p>
+                </div>
+            </div>
+            <div class="copyright">© @DateTime.Now.Year VLXD Cửa Nên. All rights reserved.</div>
+        </div>
+    </footer>
+</body>
+</html>

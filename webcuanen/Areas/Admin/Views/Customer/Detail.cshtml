@@ -1,0 +1,37 @@
+@using webcuanen.Models
+@model KhachHang
+@{
+    ViewBag.Title = "Chi tiết khách hàng";
+    var donHangs = ViewBag.DonHangs as List<DonHang>;
+}
+<div class="card">
+    <div class="card-header">
+        <h3>Khách hàng: @Model.HoTen</h3>
+        <a href="@Url.Action("Index")" class="btn">← Quay lại</a>
+    </div>
+    <div class="order-info">
+        <div><b>Tên đăng nhập:</b> @Model.TenDangNhap</div>
+        <div><b>Email:</b> @Model.Email</div>
+        <div><b>SĐT:</b> @Model.SDT</div>
+        <div><b>Địa chỉ:</b> @Model.DiaChi</div>
+        <div><b>Ngày đăng ký:</b> @Model.NgayDangKy.ToString("dd/MM/yyyy")</div>
+    </div>
+
+    <h4>Lịch sử đơn hàng (@donHangs.Count)</h4>
+    <table class="table">
+        <thead>
+            <tr><th>Mã</th><th>Ngày đặt</th><th>Tổng tiền</th><th>Trạng thái</th></tr>
+        </thead>
+        <tbody>
+            @foreach (var dh in donHangs)
+            {
+                <tr>
+                    <td>#@dh.MaDH</td>
+                    <td>@dh.NgayDat.ToString("dd/MM/yyyy HH:mm")</td>
+                    <td>@dh.TongTien.ToString("N0") đ</td>
+                    <td><span class="status status-@dh.TrangThaiClass">@dh.TrangThai</span></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

@@ -1,0 +1,29 @@
+@using webcuanen.Models
+@model List<LoaiSP>
+@{ ViewBag.Title = "Loại sản phẩm"; }
+<div class="card">
+    <div class="card-header">
+        <h3>Danh sách loại sản phẩm</h3>
+        <a href="@Url.Action("Create")" class="btn btn-primary">+ Thêm loại</a>
+    </div>
+    <table class="table">
+        <thead>
+            <tr><th>Mã</th><th>Tên loại</th><th>Mô tả</th><th></th></tr>
+        </thead>
+        <tbody>
+            @foreach (var l in Model)
+            {
+                <tr>
+                    <td>@l.MaLoai</td>
+                    <td><b>@l.TenLoai</b></td>
+                    <td>@l.MoTa</td>
+                    <td>
+                        <a href="@Url.Action("Edit", new { id = l.MaLoai })" class="btn btn-sm">Sửa</a>
+                        <a href="@Url.Action("Delete", new { id = l.MaLoai })" class="btn btn-sm btn-danger"
+                           onclick="return confirm('Xác nhận xóa?');">Xóa</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

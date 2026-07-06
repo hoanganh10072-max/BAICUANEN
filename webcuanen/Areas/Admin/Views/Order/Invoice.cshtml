@@ -1,0 +1,175 @@
+@using webcuanen.Models
+@model DonHang
+@{
+    Layout = null;
+    ViewBag.Title = "Hóa đơn #" + Model.MaDH;
+    var kh = ViewBag.KhachHang as KhachHang;
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <title>Hóa đơn #@Model.MaDH - VLXD Cửa Nên (Admin)</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Arial, sans-serif; color: #333; background: #f0f0f0; margin: 0; padding: 20px; font-size: 13px; }
+        .invoice { max-width: 800px; margin: 0 auto; background: #fff; padding: 40px; box-shadow: 0 0 10px rgba(0,0,0,.1); }
+        .header { display: flex; justify-content: space-between; border-bottom: 3px solid #d84315; padding-bottom: 15px; margin-bottom: 25px; }
+        .company h2 { color: #d84315; margin: 0 0 6px; }
+        .company p { margin: 2px 0; font-size: 12px; color: #666; }
+        .invoice-meta { text-align: right; }
+        .invoice-meta h1 { color: #d84315; margin: 0; font-size: 28px; letter-spacing: 3px; }
+        .invoice-meta p { margin: 3px 0; }
+        .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 25px; }
+        .info-box { border: 1px solid #ddd; padding: 12px; border-radius: 4px; background: #fafafa; }
+        .info-box h4 { margin: 0 0 8px; color: #d84315; font-size: 13px; text-transform: uppercase; border-bottom: 1px solid #ddd; padding-bottom: 5px; }
+        .info-box p { margin: 4px 0; }
+        table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+        table th, table td { padding: 10px 8px; border-bottom: 1px solid #ddd; text-align: left; }
+        table th { background: #d84315; color: #fff; font-weight: 500; font-size: 12px; text-transform: uppercase; }
+        table td.num, table th.num { text-align: right; }
+        table tr:nth-child(even) td { background: #fafafa; }
+        .totals { margin-left: auto; width: 300px; }
+        .totals .row { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px dashed #ddd; }
+        .totals .grand { font-size: 18px; font-weight: bold; color: #d84315; border: 0; border-top: 2px solid #d84315; padding-top: 10px; margin-top: 5px; }
+        .notes { margin-top: 20px; padding: 12px; background: #fff3e0; border-left: 4px solid #ff9800; font-size: 12px; }
+        .signatures { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin-top: 40px; }
+        .signatures div { text-align: center; }
+        .signatures h5 { margin: 0 0 60px; font-size: 13px; text-transform: uppercase; }
+        .signatures p { margin: 0; font-size: 11px; color: #666; }
+        .footer { margin-top: 30px; padding-top: 15px; border-top: 1px solid #ddd; text-align: center; color: #888; font-size: 11px; }
+        .status-badge { display: inline-block; padding: 3px 12px; border-radius: 12px; font-size: 12px; font-weight: 600; background: #ffecb3; color: #f57f17; }
+        .status-completed { background: #c8e6c9; color: #2e7d32; }
+        .status-shipping  { background: #d1c4e9; color: #4527a0; }
+        .status-confirmed { background: #b3e5fc; color: #0277bd; }
+        .status-cancelled { background: #ffcdd2; color: #c62828; }
+        .print-bar { max-width: 800px; margin: 0 auto 15px; text-align: right; }
+        .print-bar button, .print-bar a {
+            background: #d84315; color: #fff; padding: 8px 18px; border: 0; border-radius: 4px;
+            font-size: 14px; cursor: pointer; text-decoration: none; margin-left: 8px;
+        }
+        .print-bar button:hover, .print-bar a:hover { background: #bf360c; }
+        .print-bar a.secondary { background: #607d8b; }
+        .print-bar a.secondary:hover { background: #455a64; }
+
+        @@media print {
+            body { background: #fff; padding: 0; }
+            .invoice { box-shadow: none; padding: 20px; max-width: 100%; }
+            .print-bar { display: none; }
+            table th { background: #d84315 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        }
+    </style>
+</head>
+<body>
+    <div class="print-bar">
+        <a href="@Url.Action("Index")" class="secondary">← Danh sách đơn hàng</a>
+        <a href="@Url.Action("Detail", new { id = Model.MaDH })" class="secondary">Chi tiết đơn</a>
+        <button onclick="window.print()">🖨️ In hóa đơn</button>
+    </div>
+
+    <div class="invoice">
+        <div class="header">
+            <div class="company">
+                <h2>🏗️ VLXD CỬA NÊN</h2>
+                <p>Địa chỉ: 123 Đường ABC, Q.1, TP.HCM</p>
+                <p>Điện thoại: 0912 345 678</p>
+                <p>Email: cuanen@@vlxd.vn</p>
+                <p>Mã số thuế: 0123456789</p>
+            </div>
+            <div class="invoice-meta">
+                <h1>HÓA ĐƠN</h1>
+                <p><b>Số:</b> HD-@Model.MaDH.ToString("D6")</p>
+                <p><b>Ngày:</b> @Model.NgayDat.ToString("dd/MM/yyyy HH:mm")</p>
+                <p><b>Trạng thái:</b> <span class="status-badge status-@Model.TrangThaiClass">@Model.TrangThai</span></p>
+            </div>
+        </div>
+
+        <div class="info-grid">
+            <div class="info-box">
+                <h4>Khách hàng</h4>
+                <p><b>@(kh != null ? kh.HoTen : Model.TenKH)</b></p>
+                @if (kh != null)
+                {
+                    <p>Tên đăng nhập: @kh.TenDangNhap</p>
+                    <p>Điện thoại: @kh.SDT</p>
+                    <p>Email: @kh.Email</p>
+                }
+            </div>
+            <div class="info-box">
+                <h4>Giao hàng đến</h4>
+                <p><b>@Model.HoTenNhan</b></p>
+                <p>Điện thoại: @Model.SDTNhan</p>
+                <p>Địa chỉ: @Model.DiaChiGiao</p>
+            </div>
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th style="width:40px;">STT</th>
+                    <th>Tên sản phẩm</th>
+                    <th style="width:80px;">ĐVT</th>
+                    <th class="num" style="width:70px;">SL</th>
+                    <th class="num" style="width:110px;">Đơn giá</th>
+                    <th class="num" style="width:130px;">Thành tiền</th>
+                </tr>
+            </thead>
+            <tbody>
+                @{ int stt = 1; }
+                @foreach (var ct in Model.ChiTiet)
+                {
+                    <tr>
+                        <td>@stt</td>
+                        <td>@ct.TenSP</td>
+                        <td>@ct.DonVi</td>
+                        <td class="num">@ct.SoLuong</td>
+                        <td class="num">@ct.DonGia.ToString("N0")</td>
+                        <td class="num">@ct.ThanhTien.ToString("N0")</td>
+                    </tr>
+                    stt++;
+                }
+            </tbody>
+        </table>
+
+        <div class="totals">
+            <div class="row">
+                <span>Tổng tiền hàng:</span>
+                <span>@Model.TongTien.ToString("N0") đ</span>
+            </div>
+            <div class="row">
+                <span>Phí vận chuyển:</span>
+                <span>Miễn phí</span>
+            </div>
+            <div class="row grand">
+                <span>TỔNG THANH TOÁN:</span>
+                <span>@Model.TongTien.ToString("N0") đ</span>
+            </div>
+        </div>
+
+        <div style="clear:both;"></div>
+
+        @if (!string.IsNullOrEmpty(Model.GhiChu))
+        {
+            <div class="notes">
+                <b>Ghi chú:</b> @Model.GhiChu
+            </div>
+        }
+
+        <div class="signatures">
+            <div>
+                <h5>Người mua</h5>
+                <p>(Ký, ghi rõ họ tên)</p>
+            </div>
+            <div>
+                <h5>Người bán</h5>
+                <p>(Ký, ghi rõ họ tên)</p>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>Cảm ơn Quý khách đã mua hàng tại VLXD Cửa Nên!</p>
+            <p>Hình thức thanh toán: Thanh toán khi nhận hàng (COD)</p>
+        </div>
+    </div>
+</body>
+</html>

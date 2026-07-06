@@ -1,0 +1,56 @@
+@using webcuanen.Models
+@{
+    ViewBag.Title = "Trang chủ";
+    var loaiSPs = ViewBag.LoaiSPs as List<LoaiSP>;
+    var noiBat = ViewBag.SanPhamNoiBat as List<SanPham>;
+}
+
+<section class="hero">
+    <div class="hero-content">
+        <h1>Vật Liệu Xây Dựng Cửa Nên</h1>
+        <p>Chất lượng - Giá tốt - Giao hàng nhanh</p>
+        <a href="@Url.Action("Index", "Product")" class="btn btn-primary">Xem sản phẩm</a>
+    </div>
+</section>
+
+<section class="section">
+    <h2 class="section-title">Danh mục sản phẩm</h2>
+    <div class="category-grid">
+        @foreach (var l in loaiSPs)
+        {
+            <a href="@Url.Action("Index", "Product", new { loai = l.MaLoai })" class="category-card">
+                <div class="cat-icon">@l.Icon</div>
+                <div class="cat-name">@l.TenLoai</div>
+            </a>
+        }
+    </div>
+</section>
+
+<section class="section">
+    <h2 class="section-title">Sản phẩm nổi bật</h2>
+    <div class="product-grid">
+        @foreach (var sp in noiBat)
+        {
+            <div class="product-card">
+                <a href="@Url.Action("Details", "Product", new { id = sp.MaSP })" class="product-link">
+                    <div class="product-image">
+                        <img src="~/Content/images/@sp.HinhAnh" alt="@sp.TenSP" onerror="this.src='/Content/images/no-image.svg'" />
+                        @if (sp.NoiBat) { <span class="badge">HOT</span> }
+                    </div>
+                    <div class="product-info">
+                        <h3>@sp.TenSP</h3>
+                        <div class="price">@sp.DonGia.ToString("N0") đ / @sp.DonVi</div>
+                    </div>
+                </a>
+                <a href="@Url.Action("AddQuick", "Cart", new { id = sp.MaSP })" class="btn btn-primary btn-block">Thêm vào giỏ</a>
+            </div>
+        }
+    </div>
+</section>
+
+<section class="features">
+    <div class="feature"><div class="icon">🚚</div><div><b>Giao hàng nhanh</b><p>Nội thành 2-4 giờ</p></div></div>
+    <div class="feature"><div class="icon">✅</div><div><b>Hàng chính hãng</b><p>100% chất lượng</p></div></div>
+    <div class="feature"><div class="icon">💰</div><div><b>Giá cạnh tranh</b><p>Tốt nhất thị trường</p></div></div>
+    <div class="feature"><div class="icon">📞</div><div><b>Hỗ trợ 24/7</b><p>Tư vấn miễn phí</p></div></div>
+</section>

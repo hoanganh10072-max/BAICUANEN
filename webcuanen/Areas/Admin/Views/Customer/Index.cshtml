@@ -1,0 +1,32 @@
+@using webcuanen.Models
+@model List<KhachHang>
+@{ ViewBag.Title = "Khách hàng"; }
+<div class="card">
+    <div class="card-header"><h3>Danh sách khách hàng</h3></div>
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Mã</th><th>Tên đăng nhập</th><th>Họ tên</th>
+                <th>Email</th><th>SĐT</th><th>Ngày ĐK</th><th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var kh in Model)
+            {
+                <tr>
+                    <td>@kh.MaKH</td>
+                    <td>@kh.TenDangNhap</td>
+                    <td>@kh.HoTen</td>
+                    <td>@kh.Email</td>
+                    <td>@kh.SDT</td>
+                    <td>@kh.NgayDangKy.ToString("dd/MM/yyyy")</td>
+                    <td>
+                        <a href="@Url.Action("Detail", new { id = kh.MaKH })" class="btn btn-sm">Xem</a>
+                        <a href="@Url.Action("Delete", new { id = kh.MaKH })" class="btn btn-sm btn-danger"
+                           onclick="return confirm('Xóa khách hàng?');">Xóa</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

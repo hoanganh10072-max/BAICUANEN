@@ -1,0 +1,57 @@
+@using webcuanen.Models
+@model SanPham
+@{
+    ViewBag.Title = "Thêm sản phẩm";
+    var loaiSPs = ViewBag.LoaiSPs as List<LoaiSP>;
+}
+<div class="card">
+    <div class="card-header"><h3>Thêm sản phẩm</h3></div>
+    @if (ViewBag.Error != null){<div class="alert alert-error">@ViewBag.Error</div>}
+    @using (Html.BeginForm("Create", "Product", FormMethod.Post, new { enctype = "multipart/form-data" }))
+    {
+        @Html.AntiForgeryToken()
+        <div class="form-group">
+            <label>Tên sản phẩm *</label>
+            <input type="text" name="TenSP" class="form-control" value="@Model?.TenSP" required />
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label>Loại *</label>
+                <select name="MaLoai" class="form-control" required>
+                    <option value="">-- Chọn loại --</option>
+                    @foreach (var l in loaiSPs)
+                    {
+                        <option value="@l.MaLoai" selected="@(Model?.MaLoai == l.MaLoai)">@l.TenLoai</option>
+                    }
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Đơn vị tính</label>
+                <input type="text" name="DonVi" class="form-control" value="@Model?.DonVi" placeholder="VD: Bao 50kg, Viên, M3..." />
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label>Đơn giá *</label>
+                <input type="number" step="0.01" name="DonGia" class="form-control" value="@Model?.DonGia" required />
+            </div>
+            <div class="form-group">
+                <label>Số lượng tồn *</label>
+                <input type="number" name="SoLuong" class="form-control" value="@Model?.SoLuong" required />
+            </div>
+        </div>
+        <div class="form-group">
+            <label>Mô tả</label>
+            <textarea name="MoTa" class="form-control" rows="3">@Model?.MoTa</textarea>
+        </div>
+        <div class="form-group">
+            <label>Hình ảnh</label>
+            <input type="file" name="hinhFile" class="form-control" accept="image/*" />
+        </div>
+        <div class="form-group">
+            <label><input type="checkbox" name="NoiBat" value="true" /> Sản phẩm nổi bật</label>
+        </div>
+        <button type="submit" class="btn btn-primary">Lưu</button>
+        <a href="@Url.Action("Index")" class="btn">Hủy</a>
+    }
+</div>

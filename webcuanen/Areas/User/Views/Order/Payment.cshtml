@@ -1,0 +1,90 @@
+@using webcuanen.Models
+@model DonHang
+@{
+    ViewBag.Title = "Thanh toán đơn hàng";
+    // Cấu hình ngân hàng - đổi theo tài khoản thật của cửa hàng
+    var bankCode    = "970422";                  // MB Bank (BIN)
+    var bankName    = "MB Bank";
+    var accountNo   = "0912345678";
+    var accountName = "VLXD CUA NEN";
+    var content     = "TT DH " + Model.MaDH;
+    var amount      = (long)Model.TongTien;
+    var qrUrl = string.Format(
+        "https://img.vietqr.io/image/{0}-{1}-compact2.png?amount={2}&addInfo={3}&accountName={4}",
+        bankCode, accountNo, amount,
+        System.Uri.EscapeDataString(content),
+        System.Uri.EscapeDataString(accountName));
+}
+
+<h1 class="page-title">Thanh toán đơn hàng #@Model.MaDH</h1>
+
+<div class="alert alert-success">
+    ✅ Đã đặt hàng thành công! Vui lòng chuyển khoản theo QR bên dưới rồi tải bill lên để xác nhận.
+</div>
+
+<div class="payment-grid">
+    <div class="payment-qr">
+        <h3>Quét mã QR để thanh toán</h3>
+        <div class="qr-box">
+            <img src="@qrUrl" alt="QR chuyển khoản" onerror="this.style.display='none';document.getElementById('qr-fallback').style.display='block';" />
+            <div id="qr-fallback" style="display:none;color:#c62828;padding:20px;">
+                Không tải được mã QR. Vui lòng dùng thông tin ngân hàng bên cạnh.
+            </div>
+        </div>
+        <p class="qr-note">Mở app ngân hàng → Quét mã → Kiểm tra thông tin → Chuyển khoản</p>
+    </div>
+
+    <div class="payment-info">
+        <h3>Thông tin chuyển khoản</h3>
+        <table class="bank-table">
+            <tr><td>Ngân hàng:</td><td><b>@bankName</b></td></tr>
+            <tr><td>Số tài khoản:</td><td><b>@accountNo</b></td></tr>
+            <tr><td>Chủ tài khoản:</td><td><b>@accountName</b></td></tr>
+            <tr><td>Số tiền:</td><td><b class="amount">@Model.TongTien.ToString("N0") đ</b></td></tr>
+            <tr><td>Nội dung CK:</td><td><b class="content-ck">@content</b></td></tr>
+        </table>
+        <div class="alert alert-warning" style="margin-top:12px;background:#fff3e0;color:#e65100;border-left:4px solid #ff9800;padding:10px;border-radius:4px;font-size:13px;">
+            ⚠️ Vui lòng ghi <b>đúng nội dung CK</b> để hệ thống nhận diện đơn hàng.
+        </div>
+    </div>
+</div>
+
+<div class="upload-bill-box">
+    <h3>📎 Tải bill chuyển khoản</h3>
+    <p>Sau khi chuyển khoản, vui lòng chụp ảnh biên lai/bill và tải lên đây để xác nhận.</p>
+
+    @if (!string.IsNullOrEmpty(Model.AnhBill))
+    {
+        <div class="alert alert-success">Bạn đã tải bill lên. Có thể tải lại nếu cần.</div>
+        <img src="~/Content/bills/@Model.AnhBill" class="bill-preview" />
+    }
+
+    @using (Html.BeginForm("UploadBill", "Order", FormMethod.Post, new { enctype = "multipart/form-data" }))
+    {
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="id" value="@Model.MaDH" />
+        <div class="form-group">
+            <input type="file" name="billFile" accept="image/*" class="form-control" required />
+        </div>
+        <button type="submit" class="btn btn-primary btn-lg">📤 Tải bill và hoàn tất đơn hàng</button>
+        <a href="@Url.Action("History")" class="btn">Bỏ qua, thanh toán sau</a>
+    }
+</div>
+
+<style>
+    .payment-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 25px; margin-bottom: 25px; }
+    .payment-qr, .payment-info, .upload-bill-box { background: #fff; padding: 25px; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+    .payment-qr h3, .payment-info h3, .upload-bill-box h3 { margin-bottom: 15px; padding-bottom: 8px; border-bottom: 2px solid #d84315; color: #d84315; }
+    .qr-box { text-align: center; padding: 15px; border: 2px dashed #d84315; border-radius: 8px; background: #fafafa; }
+    .qr-box img { max-width: 280px; width: 100%; }
+    .qr-note { text-align: center; margin-top: 10px; color: #666; font-size: 13px; }
+    .bank-table { width: 100%; }
+    .bank-table td { padding: 8px 0; border-bottom: 1px dashed #eee; }
+    .bank-table td:first-child { color: #666; width: 130px; }
+    .amount { color: #d84315; font-size: 20px; }
+    .content-ck { background: #fff3e0; padding: 3px 8px; border-radius: 3px; font-family: monospace; }
+    .upload-bill-box { border: 2px solid #4caf50; }
+    .upload-bill-box h3 { border-bottom-color: #4caf50; color: #2e7d32; }
+    .bill-preview { max-width: 300px; border: 1px solid #ddd; border-radius: 4px; margin: 10px 0; }
+    @@media (max-width: 768px) { .payment-grid { grid-template-columns: 1fr; } }
+</style>

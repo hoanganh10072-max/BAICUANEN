@@ -1,0 +1,59 @@
+@using webcuanen.Models
+@{
+    ViewBag.Title = "Bảng điều khiển";
+    var donHangs = ViewBag.DonHangMoi as List<DonHang>;
+}
+
+<div class="stat-grid">
+    <div class="stat-card stat-blue">
+        <div class="stat-num">@ViewBag.TongSanPham</div>
+        <div class="stat-label">Sản phẩm</div>
+    </div>
+    <div class="stat-card stat-green">
+        <div class="stat-num">@ViewBag.TongKhachHang</div>
+        <div class="stat-label">Khách hàng</div>
+    </div>
+    <div class="stat-card stat-orange">
+        <div class="stat-num">@ViewBag.TongDonHang</div>
+        <div class="stat-label">Tổng đơn hàng</div>
+    </div>
+    <div class="stat-card stat-red">
+        <div class="stat-num">@ViewBag.DonChoXuLy</div>
+        <div class="stat-label">Đơn chờ xử lý</div>
+    </div>
+    <div class="stat-card stat-purple stat-wide">
+        <div class="stat-num">@(((decimal)ViewBag.TongDoanhThu).ToString("N0")) đ</div>
+        <div class="stat-label">Doanh thu (hoàn thành)</div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h3>Đơn hàng gần đây</h3>
+    </div>
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Mã đơn</th>
+                <th>Khách hàng</th>
+                <th>Ngày đặt</th>
+                <th>Tổng tiền</th>
+                <th>Trạng thái</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var dh in donHangs.Take(10))
+            {
+                <tr>
+                    <td><b>#@dh.MaDH</b></td>
+                    <td>@dh.TenKH</td>
+                    <td>@dh.NgayDat.ToString("dd/MM HH:mm")</td>
+                    <td>@dh.TongTien.ToString("N0") đ</td>
+                    <td><span class="status status-@dh.TrangThaiClass">@dh.TrangThai</span></td>
+                    <td><a href="@Url.Action("Detail", "Order", new { id = dh.MaDH })" class="btn btn-sm">Xem</a></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

@@ -1,0 +1,80 @@
+@using webcuanen.Models
+@model DonHang
+@{ ViewBag.Title = "Chi tiết đơn hàng #" + Model.MaDH;
+   var trangThais = new[] { "Chờ thanh toán", "Chờ xử lý", "Đã xác nhận", "Đang giao", "Hoàn thành", "Đã hủy" };
+}
+<div class="card">
+    <div class="card-header">
+        <h3>Đơn hàng #@Model.MaDH</h3>
+        <div>
+            <a href="@Url.Action("Invoice", new { id = Model.MaDH })" class="btn btn-primary" target="_blank">🖨️ Xuất hóa đơn</a>
+            <a href="@Url.Action("Index")" class="btn">← Quay lại</a>
+        </div>
+    </div>
+
+    <div class="order-info">
+        <div><b>Khách hàng:</b> @Model.TenKH</div>
+        <div><b>Ngày đặt:</b> @Model.NgayDat.ToString("dd/MM/yyyy HH:mm")</div>
+        <div><b>Người nhận:</b> @Model.HoTenNhan</div>
+        <div><b>SĐT:</b> @Model.SDTNhan</div>
+        <div><b>Địa chỉ giao:</b> @Model.DiaChiGiao</div>
+        @if (!string.IsNullOrEmpty(Model.GhiChu))
+        {
+            <div><b>Ghi chú:</b> @Model.GhiChu</div>
+        }
+        <div><b>Trạng thái hiện tại:</b> <span class="status status-@Model.TrangThaiClass">@Model.TrangThai</span></div>
+    </div>
+
+    <h4>Sản phẩm</h4>
+    <table class="table">
+        <thead>
+            <tr><th>Sản phẩm</th><th>Đơn giá</th><th>SL</th><th>Thành tiền</th></tr>
+        </thead>
+        <tbody>
+            @foreach (var ct in Model.ChiTiet)
+            {
+                <tr>
+                    <td>@ct.TenSP</td>
+                    <td>@ct.DonGia.ToString("N0") đ</td>
+                    <td>@ct.SoLuong @ct.DonVi</td>
+                    <td>@ct.ThanhTien.ToString("N0") đ</td>
+                </tr>
+            }
+        </tbody>
+        <tfoot>
+            <tr>
+                <td colspan="3" class="text-right"><b>Tổng cộng:</b></td>
+                <td><b>@Model.TongTien.ToString("N0") đ</b></td>
+            </tr>
+        </tfoot>
+    </table>
+
+    @if (!string.IsNullOrEmpty(Model.AnhBill))
+    {
+        <h4>Bill chuyển khoản</h4>
+        <div style="padding:15px 20px;">
+            <a href="~/Content/bills/@Model.AnhBill" target="_blank">
+                <img src="~/Content/bills/@Model.AnhBill" style="max-width:300px;border:1px solid #ddd;border-radius:4px;" />
+            </a>
+            <p style="font-size:12px;color:#666;margin-top:5px;">Click ảnh để xem full size</p>
+        </div>
+    }
+    else
+    {
+        <h4>Bill chuyển khoản</h4>
+        <p style="padding:0 20px;color:#c62828;">⚠️ Khách chưa tải bill chuyển khoản.</p>
+    }
+
+    <h4>Cập nhật trạng thái</h4>
+    @using (Html.BeginForm("UpdateStatus", "Order", FormMethod.Post, new { @class = "form-inline" }))
+    {
+        <input type="hidden" name="id" value="@Model.MaDH" />
+        <select name="trangThai" class="form-control">
+            @foreach (var t in trangThais)
+            {
+                <option value="@t" selected="@(Model.TrangThai == t)">@t</option>
+            }
+        </select>
+        <button type="submit" class="btn btn-primary">Cập nhật</button>
+    }
+</div>

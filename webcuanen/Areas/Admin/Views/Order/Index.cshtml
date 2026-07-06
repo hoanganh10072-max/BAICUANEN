@@ -1,0 +1,72 @@
+@using webcuanen.Models
+@model List<DonHang>
+@{
+    ViewBag.Title = "Đơn hàng";
+    var current = ViewBag.CurrentStatus as string;
+}
+
+<div class="stat-grid" style="margin-bottom:20px;">
+    <div class="stat-card stat-blue">
+        <div class="stat-num">@ViewBag.CountAll</div>
+        <div class="stat-label">Tất cả đơn</div>
+    </div>
+    <div class="stat-card stat-orange">
+        <div class="stat-num">@ViewBag.CountChoXuLy</div>
+        <div class="stat-label">Chờ xử lý</div>
+    </div>
+    <div class="stat-card stat-blue">
+        <div class="stat-num">@ViewBag.CountDangGiao</div>
+        <div class="stat-label">Đang giao</div>
+    </div>
+    <div class="stat-card stat-green">
+        <div class="stat-num">@ViewBag.CountHoanThanh</div>
+        <div class="stat-label">Đã bán ra</div>
+    </div>
+    <div class="stat-card stat-purple stat-wide">
+        <div class="stat-num">@(((decimal)ViewBag.DoanhThu).ToString("N0")) đ</div>
+        <div class="stat-label">Doanh thu (đơn Hoàn thành)</div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header" style="flex-wrap:wrap;gap:8px;">
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <a href="@Url.Action("Index")" class="btn @(string.IsNullOrEmpty(current) ? "btn-primary" : "")">Tất cả (@ViewBag.CountAll)</a>
+            <a href="@Url.Action("Index", new { trangThai = "Chờ xử lý" })" class="btn @(current=="Chờ xử lý" ? "btn-primary" : "")">Chờ xử lý (@ViewBag.CountChoXuLy)</a>
+            <a href="@Url.Action("Index", new { trangThai = "Đã xác nhận" })" class="btn @(current=="Đã xác nhận" ? "btn-primary" : "")">Đã xác nhận (@ViewBag.CountDaXacNhan)</a>
+            <a href="@Url.Action("Index", new { trangThai = "Đang giao" })" class="btn @(current=="Đang giao" ? "btn-primary" : "")">Đang giao (@ViewBag.CountDangGiao)</a>
+            <a href="@Url.Action("Index", new { trangThai = "Hoàn thành" })" class="btn @(current=="Hoàn thành" ? "btn-primary" : "")">✅ Đã bán ra (@ViewBag.CountHoanThanh)</a>
+            <a href="@Url.Action("Index", new { trangThai = "Đã hủy" })" class="btn @(current=="Đã hủy" ? "btn-primary" : "")">Đã hủy (@ViewBag.CountDaHuy)</a>
+        </div>
+    </div>
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Mã</th><th>Khách hàng</th><th>Ngày đặt</th>
+                <th>Tổng tiền</th><th>Trạng thái</th><th style="width:230px;">Thao tác</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.Count == 0)
+            {
+                <tr><td colspan="6" style="text-align:center;padding:20px;color:#999;">Không có đơn hàng nào.</td></tr>
+            }
+            @foreach (var dh in Model)
+            {
+                <tr>
+                    <td><b>#@dh.MaDH</b></td>
+                    <td>@dh.TenKH</td>
+                    <td>@dh.NgayDat.ToString("dd/MM/yyyy HH:mm")</td>
+                    <td><b>@dh.TongTien.ToString("N0") đ</b></td>
+                    <td><span class="status status-@dh.TrangThaiClass">@dh.TrangThai</span></td>
+                    <td>
+                        <a href="@Url.Action("Detail", new { id = dh.MaDH })" class="btn btn-sm">Chi tiết</a>
+                        <a href="@Url.Action("Invoice", new { id = dh.MaDH })" class="btn btn-sm btn-primary" target="_blank">🖨️ HĐ</a>
+                        <a href="@Url.Action("Delete", new { id = dh.MaDH })" class="btn btn-sm btn-danger"
+                           onclick="return confirm('Xóa đơn hàng này?');">Xóa</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

@@ -1,0 +1,70 @@
+@using webcuanen.Models
+@model GioHang
+@{
+    ViewBag.Title = "Giỏ hàng";
+}
+
+<h1 class="page-title">🛒 Giỏ hàng của bạn</h1>
+
+@if (Model == null || Model.Items.Count == 0)
+{
+    <div class="empty-cart">
+        <p>Giỏ hàng đang trống.</p>
+        <a href="@Url.Action("Index", "Product")" class="btn btn-primary">Tiếp tục mua sắm</a>
+    </div>
+}
+else
+{
+    <table class="cart-table">
+        <thead>
+            <tr>
+                <th>Sản phẩm</th>
+                <th>Đơn giá</th>
+                <th>Số lượng</th>
+                <th>Thành tiền</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var it in Model.Items)
+            {
+                <tr>
+                    <td class="cart-product">
+                        <img src="~/Content/images/@it.HinhAnh" onerror="this.src='/Content/images/no-image.svg'" />
+                        <div>
+                            <b>@it.TenSP</b>
+                            <div>ĐVT: @it.DonVi</div>
+                        </div>
+                    </td>
+                    <td>@it.DonGia.ToString("N0") đ</td>
+                    <td>
+                        @using (Html.BeginForm("Update", "Cart", FormMethod.Post, new { @class = "qty-form" }))
+                        {
+                            <input type="hidden" name="maSP" value="@it.MaSP" />
+                            <input type="number" name="soLuong" value="@it.SoLuong" min="1" />
+                            <button type="submit">Cập nhật</button>
+                        }
+                    </td>
+                    <td><b>@it.ThanhTien.ToString("N0") đ</b></td>
+                    <td>
+                        <a href="@Url.Action("Remove", "Cart", new { id = it.MaSP })"
+                           onclick="return confirm('Xóa sản phẩm khỏi giỏ?');" class="btn-remove">✕</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+        <tfoot>
+            <tr>
+                <td colspan="3" class="text-right"><b>Tổng cộng:</b></td>
+                <td colspan="2"><b class="total">@Model.TongTien.ToString("N0") đ</b></td>
+            </tr>
+        </tfoot>
+    </table>
+
+    <div class="cart-actions">
+        <a href="@Url.Action("Index", "Product")" class="btn">← Tiếp tục mua</a>
+        <a href="@Url.Action("Clear", "Cart")" class="btn"
+           onclick="return confirm('Xóa toàn bộ giỏ hàng?');">Xóa tất cả</a>
+        <a href="@Url.Action("Checkout", "Order")" class="btn btn-primary">Đặt hàng →</a>
+    </div>
+}

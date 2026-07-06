@@ -1,0 +1,57 @@
+@using webcuanen.Models
+@model List<Menu>
+@{ ViewBag.Title = "Menu điều hướng"; }
+<div class="card">
+    <div class="card-header">
+        <h3>Danh sách menu điều hướng</h3>
+        <a href="@Url.Action("Create")" class="btn btn-primary">+ Thêm menu</a>
+    </div>
+    <table class="table">
+        <thead>
+            <tr>
+                <th style="width:60px;">Mã</th>
+                <th>Tên menu</th>
+                <th>Đường dẫn</th>
+                <th style="width:80px;">Thứ tự</th>
+                <th style="width:100px;">Hiển thị</th>
+                <th style="width:140px;"></th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.Count == 0)
+            {
+                <tr><td colspan="6" style="text-align:center;padding:20px;">Chưa có menu nào.</td></tr>
+            }
+            @foreach (var m in Model)
+            {
+                <tr>
+                    <td>@m.MaMenu</td>
+                    <td><b>@m.TenMenu</b></td>
+                    <td><code>@m.Url</code></td>
+                    <td>@m.ThuTu</td>
+                    <td>
+                        @if (m.HienThi)
+                        {
+                            <span class="status status-visible">Hiện</span>
+                        }
+                        else
+                        {
+                            <span class="status status-hidden">Ẩn</span>
+                        }
+                    </td>
+                    <td>
+                        <a href="@Url.Action("Edit", new { id = m.MaMenu })" class="btn btn-sm">Sửa</a>
+                        <a href="@Url.Action("Delete", new { id = m.MaMenu })" class="btn btn-sm btn-danger"
+                           onclick="return confirm('Xác nhận xóa?');">Xóa</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<div class="alert alert-success" style="margin-top:15px;">
+    💡 <b>Gợi ý:</b> Trường <b>Đường dẫn</b> bắt đầu bằng <code>/</code>. VD:
+    <code>/</code> (trang chủ), <code>/User/Home/GioiThieu</code>, <code>/User/Home/LienHe</code>, <code>/User/Product/Index</code>.
+    <b>Thứ tự</b> càng nhỏ càng hiển thị trước.
+</div>

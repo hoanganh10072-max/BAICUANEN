@@ -1,0 +1,39 @@
+@using webcuanen.Models
+@model List<DonHang>
+@{
+    ViewBag.Title = "Đơn hàng của tôi";
+}
+<h1 class="page-title">Đơn hàng của tôi</h1>
+@if (Model.Count == 0)
+{
+    <p>Bạn chưa có đơn hàng nào.</p>
+}
+else
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Mã đơn</th>
+                <th>Ngày đặt</th>
+                <th>Tổng tiền</th>
+                <th>Trạng thái</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var dh in Model)
+            {
+                <tr>
+                    <td><b>#@dh.MaDH</b></td>
+                    <td>@dh.NgayDat.ToString("dd/MM/yyyy HH:mm")</td>
+                    <td>@dh.TongTien.ToString("N0") đ</td>
+                    <td><span class="status status-@dh.TrangThaiClass">@dh.TrangThai</span></td>
+                    <td>
+                        <a href="@Url.Action("Detail", "Order", new { id = dh.MaDH })" class="btn btn-sm">Chi tiết</a>
+                        <a href="@Url.Action("Invoice", "Order", new { id = dh.MaDH })" class="btn btn-sm btn-primary" target="_blank">🖨️ HĐ</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

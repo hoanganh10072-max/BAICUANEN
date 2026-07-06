@@ -1,0 +1,50 @@
+@using AdminModel = webcuanen.Models.Admin
+@{
+    var admin = ViewBag.CurrentAdmin as AdminModel;
+    var ctrl = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Admin - @ViewBag.Title</title>
+    <link rel="stylesheet" href="~/Content/admin.css" />
+</head>
+<body>
+    <div class="admin-wrap">
+        <aside class="admin-sidebar">
+            <div class="brand">
+                <span>🏗️</span> VLXD Admin
+            </div>
+            <nav>
+                <a href="@Url.Action("Index", "Dashboard")" class="@(ctrl=="Dashboard"?"active":"")">📊 Bảng điều khiển</a>
+                <a href="@Url.Action("Index", "Category")" class="@(ctrl=="Category"?"active":"")">📁 Loại sản phẩm</a>
+                <a href="@Url.Action("Index", "Menu")" class="@(ctrl=="Menu"?"active":"")">🧭 Menu điều hướng</a>
+                <a href="@Url.Action("Index", "Product")" class="@(ctrl=="Product"?"active":"")">📦 Sản phẩm</a>
+                <a href="@Url.Action("Index", "Order")" class="@(ctrl=="Order"?"active":"")">🧾 Đơn hàng</a>
+                <a href="@Url.Action("Index", "Customer")" class="@(ctrl=="Customer"?"active":"")">👥 Khách hàng</a>
+                <a href="/" target="_blank">🌐 Xem website</a>
+            </nav>
+        </aside>
+
+        <div class="admin-main">
+            <header class="admin-header">
+                <div class="page-title">@ViewBag.Title</div>
+                <div class="user-info">
+                    Xin chào, <b>@(admin?.HoTen ?? "Admin")</b>
+                    <a href="@Url.Action("Logout", "Account")" class="btn-logout">Đăng xuất</a>
+                </div>
+            </header>
+
+            <div class="admin-content">
+                @if (TempData["Msg"] != null)
+                {
+                    <div class="alert alert-success">@TempData["Msg"]</div>
+                }
+                @RenderBody()
+            </div>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,53 @@
+@using webcuanen.Models
+@model SanPham
+@{
+    ViewBag.Title = Model.TenSP;
+    var lienQuan = ViewBag.LienQuan as List<SanPham>;
+}
+
+<div class="product-detail">
+    <div class="pd-image">
+        <img src="~/Content/images/@Model.HinhAnh" alt="@Model.TenSP" onerror="this.src='/Content/images/no-image.svg'" />
+    </div>
+    <div class="pd-info">
+        <h1>@Model.TenSP</h1>
+        <p class="pd-cat">Loại: <b>@Model.TenLoai</b></p>
+        <div class="pd-price">@Model.DonGia.ToString("N0") đ / @Model.DonVi</div>
+        <p class="pd-stock">Tồn kho: <b>@Model.SoLuong</b> @Model.DonVi</p>
+        <div class="pd-desc">@Model.MoTa</div>
+
+        @using (Html.BeginForm("Add", "Cart", FormMethod.Post))
+        {
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="maSP" value="@Model.MaSP" />
+            <div class="qty-row">
+                <label>Số lượng:</label>
+                <input type="number" name="soLuong" value="1" min="1" max="@Model.SoLuong" />
+            </div>
+            <button type="submit" class="btn btn-primary btn-lg">🛒 Thêm vào giỏ</button>
+        }
+    </div>
+</div>
+
+@if (lienQuan != null && lienQuan.Count > 1)
+{
+    <section class="section">
+        <h2 class="section-title">Sản phẩm liên quan</h2>
+        <div class="product-grid">
+            @foreach (var sp in lienQuan.Where(x => x.MaSP != Model.MaSP).Take(4))
+            {
+                <div class="product-card">
+                    <a href="@Url.Action("Details", "Product", new { id = sp.MaSP })" class="product-link">
+                        <div class="product-image">
+                            <img src="~/Content/images/@sp.HinhAnh" alt="@sp.TenSP" onerror="this.src='/Content/images/no-image.svg'" />
+                        </div>
+                        <div class="product-info">
+                            <h3>@sp.TenSP</h3>
+                            <div class="price">@sp.DonGia.ToString("N0") đ / @sp.DonVi</div>
+                        </div>
+                    </a>
+                </div>
+            }
+        </div>
+    </section>
+}
