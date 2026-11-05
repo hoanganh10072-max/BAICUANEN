@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Data;
-using System.Data.SqlClient;
+using MySqlConnector;
 
 namespace webcuanen.Models
 {
@@ -54,10 +54,11 @@ namespace webcuanen.Models
         {
             var list = new List<SanPham>();
             var dt = DbHelper.ExecuteQuery(
-                "SELECT TOP " + top + @" sp.MaSP, sp.TenSP, sp.MaLoai, l.TenLoai, sp.DonGia, sp.DonVi,
+                @"SELECT sp.MaSP, sp.TenSP, sp.MaLoai, l.TenLoai, sp.DonGia, sp.DonVi,
                         sp.SoLuong, sp.MoTa, sp.HinhAnh, sp.NgayTao, sp.NoiBat
                  FROM SanPham sp INNER JOIN LoaiSP l ON sp.MaLoai = l.MaLoai
-                 WHERE sp.NoiBat = 1 ORDER BY sp.NgayTao DESC");
+                 WHERE sp.NoiBat = 1 ORDER BY sp.NgayTao DESC LIMIT @top",
+                new MySqlParameter("@top", top));
             foreach (DataRow r in dt.Rows) list.Add(FromRow(r));
             return list;
         }
@@ -67,7 +68,7 @@ namespace webcuanen.Models
             var list = new List<SanPham>();
             var dt = DbHelper.ExecuteQuery(
                 SELECT_SQL + " WHERE sp.MaLoai=@id ORDER BY sp.TenSP",
-                new SqlParameter("@id", maLoai));
+                new MySqlParameter("@id", maLoai));
             foreach (DataRow r in dt.Rows) list.Add(FromRow(r));
             return list;
         }
@@ -77,7 +78,7 @@ namespace webcuanen.Models
             var list = new List<SanPham>();
             var dt = DbHelper.ExecuteQuery(
                 SELECT_SQL + " WHERE sp.TenSP LIKE @kw ORDER BY sp.TenSP",
-                new SqlParameter("@kw", "%" + (keyword ?? "") + "%"));
+                new MySqlParameter("@kw", "%" + (keyword ?? "") + "%"));
             foreach (DataRow r in dt.Rows) list.Add(FromRow(r));
             return list;
         }
@@ -86,7 +87,7 @@ namespace webcuanen.Models
         {
             var dt = DbHelper.ExecuteQuery(
                 SELECT_SQL + " WHERE sp.MaSP=@id",
-                new SqlParameter("@id", id));
+                new MySqlParameter("@id", id));
             if (dt.Rows.Count == 0) return null;
             return FromRow(dt.Rows[0]);
         }
@@ -96,14 +97,14 @@ namespace webcuanen.Models
             return DbHelper.ExecuteNonQuery(
                 @"INSERT INTO SanPham(TenSP, MaLoai, DonGia, DonVi, SoLuong, MoTa, HinhAnh, NoiBat)
                   VALUES(@ten, @loai, @gia, @dv, @sl, @mt, @ha, @nb)",
-                new SqlParameter("@ten", sp.TenSP ?? ""),
-                new SqlParameter("@loai", sp.MaLoai),
-                new SqlParameter("@gia", sp.DonGia),
-                new SqlParameter("@dv", (object)sp.DonVi ?? DBNull.Value),
-                new SqlParameter("@sl", sp.SoLuong),
-                new SqlParameter("@mt", (object)sp.MoTa ?? DBNull.Value),
-                new SqlParameter("@ha", (object)sp.HinhAnh ?? DBNull.Value),
-                new SqlParameter("@nb", sp.NoiBat));
+                new MySqlParameter("@ten", sp.TenSP ?? ""),
+                new MySqlParameter("@loai", sp.MaLoai),
+                new MySqlParameter("@gia", sp.DonGia),
+                new MySqlParameter("@dv", (object)sp.DonVi ?? DBNull.Value),
+                new MySqlParameter("@sl", sp.SoLuong),
+                new MySqlParameter("@mt", (object)sp.MoTa ?? DBNull.Value),
+                new MySqlParameter("@ha", (object)sp.HinhAnh ?? DBNull.Value),
+                new MySqlParameter("@nb", sp.NoiBat));
         }
 
         public static int Update(SanPham sp)
@@ -112,30 +113,30 @@ namespace webcuanen.Models
                 @"UPDATE SanPham SET TenSP=@ten, MaLoai=@loai, DonGia=@gia, DonVi=@dv,
                                      SoLuong=@sl, MoTa=@mt, HinhAnh=@ha, NoiBat=@nb
                   WHERE MaSP=@id",
-                new SqlParameter("@ten", sp.TenSP ?? ""),
-                new SqlParameter("@loai", sp.MaLoai),
-                new SqlParameter("@gia", sp.DonGia),
-                new SqlParameter("@dv", (object)sp.DonVi ?? DBNull.Value),
-                new SqlParameter("@sl", sp.SoLuong),
-                new SqlParameter("@mt", (object)sp.MoTa ?? DBNull.Value),
-                new SqlParameter("@ha", (object)sp.HinhAnh ?? DBNull.Value),
-                new SqlParameter("@nb", sp.NoiBat),
-                new SqlParameter("@id", sp.MaSP));
+                new MySqlParameter("@ten", sp.TenSP ?? ""),
+                new MySqlParameter("@loai", sp.MaLoai),
+                new MySqlParameter("@gia", sp.DonGia),
+                new MySqlParameter("@dv", (object)sp.DonVi ?? DBNull.Value),
+                new MySqlParameter("@sl", sp.SoLuong),
+                new MySqlParameter("@mt", (object)sp.MoTa ?? DBNull.Value),
+                new MySqlParameter("@ha", (object)sp.HinhAnh ?? DBNull.Value),
+                new MySqlParameter("@nb", sp.NoiBat),
+                new MySqlParameter("@id", sp.MaSP));
         }
 
         public static int Delete(int id)
         {
             return DbHelper.ExecuteNonQuery(
                 "DELETE FROM SanPham WHERE MaSP=@id",
-                new SqlParameter("@id", id));
+                new MySqlParameter("@id", id));
         }
 
         public static int GiamSoLuong(int maSP, int soLuong)
         {
             return DbHelper.ExecuteNonQuery(
                 "UPDATE SanPham SET SoLuong = SoLuong - @sl WHERE MaSP=@id AND SoLuong >= @sl",
-                new SqlParameter("@sl", soLuong),
-                new SqlParameter("@id", maSP));
+                new MySqlParameter("@sl", soLuong),
+                new MySqlParameter("@id", maSP));
         }
     }
 }

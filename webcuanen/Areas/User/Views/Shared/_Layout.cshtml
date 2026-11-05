@@ -1,8 +1,8 @@
 @using webcuanen.Models
 @{
-    var gioHang = Session["GioHang"] as GioHang;
+    var gioHang = Context.Session.GetObject<GioHang>("GioHang");
     var soLuongGH = gioHang == null ? 0 : gioHang.TongSoLuong;
-    var khachHang = Session["KhachHang"] as KhachHang;
+    var khachHang = Context.Session.GetObject<KhachHang>("KhachHang");
     var loaiSPs = LoaiSP.GetAll();
     var mainMenu = Menu.GetVisible();
 }

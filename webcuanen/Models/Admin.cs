@@ -1,4 +1,4 @@
-using System.Data.SqlClient;
+using MySqlConnector;
 
 namespace webcuanen.Models
 {
@@ -13,8 +13,8 @@ namespace webcuanen.Models
         {
             var dt = DbHelper.ExecuteQuery(
                 "SELECT * FROM Admin WHERE TenDangNhap=@u AND MatKhau=@p",
-                new SqlParameter("@u", tenDangNhap ?? ""),
-                new SqlParameter("@p", matKhau ?? ""));
+                new MySqlParameter("@u", tenDangNhap ?? ""),
+                new MySqlParameter("@p", matKhau ?? ""));
             if (dt.Rows.Count == 0) return null;
             var r = dt.Rows[0];
             return new Admin

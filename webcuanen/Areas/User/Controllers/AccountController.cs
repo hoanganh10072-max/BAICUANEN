@@ -1,8 +1,10 @@
-using System.Web.Mvc;
+using Microsoft.AspNetCore.Mvc;
+using webcuanen.Infrastructure;
 using webcuanen.Models;
 
 namespace webcuanen.Areas.User.Controllers
 {
+    [Area("User")]
     public class AccountController : Controller
     {
         public ActionResult Login()
@@ -20,7 +22,7 @@ namespace webcuanen.Areas.User.Controllers
                 ViewBag.Error = "Tên đăng nhập hoặc mật khẩu không đúng!";
                 return View();
             }
-            Session["KhachHang"] = kh;
+            HttpContext.Session.SetObject("KhachHang", kh);
             return RedirectToAction("Index", "Home");
         }
 
@@ -57,13 +59,13 @@ namespace webcuanen.Areas.User.Controllers
 
         public ActionResult Logout()
         {
-            Session.Remove("KhachHang");
+            HttpContext.Session.Remove("KhachHang");
             return RedirectToAction("Index", "Home");
         }
 
         public ActionResult Profile()
         {
-            var kh = Session["KhachHang"] as KhachHang;
+            var kh = HttpContext.Session.GetObject<KhachHang>("KhachHang");
             if (kh == null) return RedirectToAction("Login");
             return View(kh);
         }
@@ -72,19 +74,19 @@ namespace webcuanen.Areas.User.Controllers
         [ValidateAntiForgeryToken]
         public ActionResult Profile(KhachHang model)
         {
-            var kh = Session["KhachHang"] as KhachHang;
+            var kh = HttpContext.Session.GetObject<KhachHang>("KhachHang");
             if (kh == null) return RedirectToAction("Login");
             model.MaKH = kh.MaKH;
             KhachHang.Update(model);
             var updated = KhachHang.GetById(kh.MaKH);
-            Session["KhachHang"] = updated;
+            HttpContext.Session.SetObject("KhachHang", updated);
             TempData["Msg"] = "Cập nhật thông tin thành công!";
             return RedirectToAction("Profile");
         }
 
         public ActionResult ChangePassword()
         {
-            var kh = Session["KhachHang"] as KhachHang;
+            var kh = HttpContext.Session.GetObject<KhachHang>("KhachHang");
             if (kh == null) return RedirectToAction("Login");
             return View();
         }
@@ -93,7 +95,7 @@ namespace webcuanen.Areas.User.Controllers
         [ValidateAntiForgeryToken]
         public ActionResult ChangePassword(string matKhauCu, string matKhauMoi, string xacNhanMK)
         {
-            var kh = Session["KhachHang"] as KhachHang;
+            var kh = HttpContext.Session.GetObject<KhachHang>("KhachHang");
             if (kh == null) return RedirectToAction("Login");
             if (kh.MatKhau != matKhauCu)
             {
@@ -106,7 +108,7 @@ namespace webcuanen.Areas.User.Controllers
                 return View();
             }
             KhachHang.ChangePassword(kh.MaKH, matKhauMoi);
-            Session["KhachHang"] = KhachHang.GetById(kh.MaKH);
+            HttpContext.Session.SetObject("KhachHang", KhachHang.GetById(kh.MaKH));
             TempData["Msg"] = "Đổi mật khẩu thành công!";
             return RedirectToAction("Profile");
         }

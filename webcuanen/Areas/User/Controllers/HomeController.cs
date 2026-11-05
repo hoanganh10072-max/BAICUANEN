@@ -1,8 +1,9 @@
-using System.Web.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using webcuanen.Models;
 
 namespace webcuanen.Areas.User.Controllers
 {
+    [Area("User")]
     public class HomeController : Controller
     {
         public ActionResult Index()

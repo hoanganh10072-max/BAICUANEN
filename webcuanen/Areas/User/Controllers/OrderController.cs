@@ -1,16 +1,25 @@
 using System.Collections.Generic;
 using System.IO;
-using System.Web;
-using System.Web.Mvc;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using webcuanen.Infrastructure;
 using webcuanen.Models;
 
 namespace webcuanen.Areas.User.Controllers
 {
+    [Area("User")]
     public class OrderController : Controller
     {
         private const string CART_KEY = "GioHang";
+        private readonly IWebHostEnvironment _environment;
 
-        private KhachHang CurrentUser => Session["KhachHang"] as KhachHang;
+        public OrderController(IWebHostEnvironment environment)
+        {
+            _environment = environment;
+        }
+
+        private KhachHang CurrentUser => HttpContext.Session.GetObject<KhachHang>("KhachHang");
 
         public ActionResult Checkout()
         {
@@ -19,7 +28,7 @@ namespace webcuanen.Areas.User.Controllers
                 TempData["Msg"] = "Vui lòng đăng nhập để đặt hàng!";
                 return RedirectToAction("Login", "Account");
             }
-            var cart = Session[CART_KEY] as GioHang;
+            var cart = HttpContext.Session.GetObject<GioHang>(CART_KEY);
             if (cart == null || cart.Items.Count == 0)
             {
                 TempData["Msg"] = "Giỏ hàng đang trống!";
@@ -34,7 +43,7 @@ namespace webcuanen.Areas.User.Controllers
         public ActionResult Checkout(string hoTenNhan, string sdtNhan, string diaChiGiao, string ghiChu)
         {
             if (CurrentUser == null) return RedirectToAction("Login", "Account");
-            var cart = Session[CART_KEY] as GioHang;
+            var cart = HttpContext.Session.GetObject<GioHang>(CART_KEY);
             if (cart == null || cart.Items.Count == 0) return RedirectToAction("Index", "Cart");
 
             if (string.IsNullOrWhiteSpace(hoTenNhan) || string.IsNullOrWhiteSpace(sdtNhan) || string.IsNullOrWhiteSpace(diaChiGiao))
@@ -68,6 +77,7 @@ namespace webcuanen.Areas.User.Controllers
 
             int maDH = DonHang.Insert(dh, chiTiet);
             cart.XoaTatCa();
+            HttpContext.Session.SetObject(CART_KEY, cart);
             return RedirectToAction("Payment", new { id = maDH });
         }
 
@@ -75,28 +85,31 @@ namespace webcuanen.Areas.User.Controllers
         {
             if (CurrentUser == null) return RedirectToAction("Login", "Account");
             var dh = DonHang.GetById(id);
-            if (dh == null || dh.MaKH != CurrentUser.MaKH) return HttpNotFound();
+            if (dh == null || dh.MaKH != CurrentUser.MaKH) return NotFound();
             return View(dh);
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public ActionResult UploadBill(int id, HttpPostedFileBase billFile)
+        public ActionResult UploadBill(int id, IFormFile billFile)
         {
             if (CurrentUser == null) return RedirectToAction("Login", "Account");
             var dh = DonHang.GetById(id);
-            if (dh == null || dh.MaKH != CurrentUser.MaKH) return HttpNotFound();
+            if (dh == null || dh.MaKH != CurrentUser.MaKH) return NotFound();
 
-            if (billFile == null || billFile.ContentLength == 0)
+            if (billFile == null || billFile.Length == 0)
             {
                 TempData["Msg"] = "Vui lòng chọn ảnh bill chuyển khoản!";
                 return RedirectToAction("Payment", new { id });
             }
 
-            string folder = Server.MapPath("~/Content/bills");
+            string folder = Path.Combine(_environment.ContentRootPath, "Content", "bills");
             if (!Directory.Exists(folder)) Directory.CreateDirectory(folder);
             string fileName = "bill-" + id + "-" + System.Guid.NewGuid().ToString("N").Substring(0, 8) + Path.GetExtension(billFile.FileName);
-            billFile.SaveAs(Path.Combine(folder, fileName));
+            using (var stream = System.IO.File.Create(Path.Combine(folder, fileName)))
+            {
+                billFile.CopyTo(stream);
+            }
 
             DonHang.UpdateAnhBill(id, fileName);
             return RedirectToAction("Success", new { id });
@@ -106,7 +119,7 @@ namespace webcuanen.Areas.User.Controllers
         {
             if (CurrentUser == null) return RedirectToAction("Login", "Account");
             var dh = DonHang.GetById(id);
-            if (dh == null || dh.MaKH != CurrentUser.MaKH) return HttpNotFound();
+            if (dh == null || dh.MaKH != CurrentUser.MaKH) return NotFound();
             return View(dh);
         }
 
@@ -121,7 +134,7 @@ namespace webcuanen.Areas.User.Controllers
         {
             if (CurrentUser == null) return RedirectToAction("Login", "Account");
             var dh = DonHang.GetById(id);
-            if (dh == null || dh.MaKH != CurrentUser.MaKH) return HttpNotFound();
+            if (dh == null || dh.MaKH != CurrentUser.MaKH) return NotFound();
             return View(dh);
         }
 
@@ -129,7 +142,7 @@ namespace webcuanen.Areas.User.Controllers
         {
             if (CurrentUser == null) return RedirectToAction("Login", "Account");
             var dh = DonHang.GetById(id);
-            if (dh == null || dh.MaKH != CurrentUser.MaKH) return HttpNotFound();
+            if (dh == null || dh.MaKH != CurrentUser.MaKH) return NotFound();
             ViewBag.KhachHang = CurrentUser;
             return View(dh);
         }

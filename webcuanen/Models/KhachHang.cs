@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Data;
-using System.Data.SqlClient;
+using MySqlConnector;
 
 namespace webcuanen.Models
 {
@@ -43,7 +43,7 @@ namespace webcuanen.Models
         {
             var dt = DbHelper.ExecuteQuery(
                 "SELECT * FROM KhachHang WHERE MaKH=@id",
-                new SqlParameter("@id", id));
+                new MySqlParameter("@id", id));
             return dt.Rows.Count == 0 ? null : FromRow(dt.Rows[0]);
         }
 
@@ -51,8 +51,8 @@ namespace webcuanen.Models
         {
             var dt = DbHelper.ExecuteQuery(
                 "SELECT * FROM KhachHang WHERE TenDangNhap=@u AND MatKhau=@p",
-                new SqlParameter("@u", tenDangNhap ?? ""),
-                new SqlParameter("@p", matKhau ?? ""));
+                new MySqlParameter("@u", tenDangNhap ?? ""),
+                new MySqlParameter("@p", matKhau ?? ""));
             return dt.Rows.Count == 0 ? null : FromRow(dt.Rows[0]);
         }
 
@@ -60,7 +60,7 @@ namespace webcuanen.Models
         {
             var o = DbHelper.ExecuteScalar(
                 "SELECT COUNT(*) FROM KhachHang WHERE TenDangNhap=@u",
-                new SqlParameter("@u", tenDangNhap ?? ""));
+                new MySqlParameter("@u", tenDangNhap ?? ""));
             return Convert.ToInt32(o) > 0;
         }
 
@@ -69,12 +69,12 @@ namespace webcuanen.Models
             return DbHelper.ExecuteNonQuery(
                 @"INSERT INTO KhachHang(TenDangNhap, MatKhau, HoTen, Email, SDT, DiaChi)
                   VALUES(@u, @p, @ht, @em, @sdt, @dc)",
-                new SqlParameter("@u", kh.TenDangNhap ?? ""),
-                new SqlParameter("@p", kh.MatKhau ?? ""),
-                new SqlParameter("@ht", kh.HoTen ?? ""),
-                new SqlParameter("@em", (object)kh.Email ?? DBNull.Value),
-                new SqlParameter("@sdt", (object)kh.SDT ?? DBNull.Value),
-                new SqlParameter("@dc", (object)kh.DiaChi ?? DBNull.Value));
+                new MySqlParameter("@u", kh.TenDangNhap ?? ""),
+                new MySqlParameter("@p", kh.MatKhau ?? ""),
+                new MySqlParameter("@ht", kh.HoTen ?? ""),
+                new MySqlParameter("@em", (object)kh.Email ?? DBNull.Value),
+                new MySqlParameter("@sdt", (object)kh.SDT ?? DBNull.Value),
+                new MySqlParameter("@dc", (object)kh.DiaChi ?? DBNull.Value));
         }
 
         public static int Update(KhachHang kh)
@@ -82,26 +82,26 @@ namespace webcuanen.Models
             return DbHelper.ExecuteNonQuery(
                 @"UPDATE KhachHang SET HoTen=@ht, Email=@em, SDT=@sdt, DiaChi=@dc
                   WHERE MaKH=@id",
-                new SqlParameter("@ht", kh.HoTen ?? ""),
-                new SqlParameter("@em", (object)kh.Email ?? DBNull.Value),
-                new SqlParameter("@sdt", (object)kh.SDT ?? DBNull.Value),
-                new SqlParameter("@dc", (object)kh.DiaChi ?? DBNull.Value),
-                new SqlParameter("@id", kh.MaKH));
+                new MySqlParameter("@ht", kh.HoTen ?? ""),
+                new MySqlParameter("@em", (object)kh.Email ?? DBNull.Value),
+                new MySqlParameter("@sdt", (object)kh.SDT ?? DBNull.Value),
+                new MySqlParameter("@dc", (object)kh.DiaChi ?? DBNull.Value),
+                new MySqlParameter("@id", kh.MaKH));
         }
 
         public static int ChangePassword(int maKH, string matKhauMoi)
         {
             return DbHelper.ExecuteNonQuery(
                 "UPDATE KhachHang SET MatKhau=@p WHERE MaKH=@id",
-                new SqlParameter("@p", matKhauMoi ?? ""),
-                new SqlParameter("@id", maKH));
+                new MySqlParameter("@p", matKhauMoi ?? ""),
+                new MySqlParameter("@id", maKH));
         }
 
         public static int Delete(int id)
         {
             return DbHelper.ExecuteNonQuery(
                 "DELETE FROM KhachHang WHERE MaKH=@id",
-                new SqlParameter("@id", id));
+                new MySqlParameter("@id", id));
         }
     }
 }

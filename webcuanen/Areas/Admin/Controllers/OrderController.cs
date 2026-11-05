@@ -1,8 +1,9 @@
-using System.Web.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using webcuanen.Models;
 
 namespace webcuanen.Areas.Admin.Controllers
 {
+    [Area("Admin")]
     public class OrderController : AdminBaseController
     {
         public ActionResult Index(string trangThai)
@@ -30,7 +31,7 @@ namespace webcuanen.Areas.Admin.Controllers
         public ActionResult Detail(int id)
         {
             var dh = DonHang.GetById(id);
-            if (dh == null) return HttpNotFound();
+            if (dh == null) return NotFound();
             ViewBag.KhachHang = KhachHang.GetById(dh.MaKH);
             return View(dh);
         }
@@ -38,7 +39,7 @@ namespace webcuanen.Areas.Admin.Controllers
         public ActionResult Invoice(int id)
         {
             var dh = DonHang.GetById(id);
-            if (dh == null) return HttpNotFound();
+            if (dh == null) return NotFound();
             ViewBag.KhachHang = KhachHang.GetById(dh.MaKH);
             return View(dh);
         }

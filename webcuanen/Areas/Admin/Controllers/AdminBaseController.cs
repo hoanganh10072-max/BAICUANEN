@@ -1,23 +1,19 @@
-using System.Web.Mvc;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Filters;
+using webcuanen.Infrastructure;
 using AdminModel = webcuanen.Models.Admin;
 
 namespace webcuanen.Areas.Admin.Controllers
 {
     public abstract class AdminBaseController : Controller
     {
-        protected AdminModel CurrentAdmin => Session["Admin"] as AdminModel;
+        protected AdminModel CurrentAdmin => HttpContext.Session.GetObject<AdminModel>("Admin");
 
-        protected override void OnActionExecuting(ActionExecutingContext filterContext)
+        public override void OnActionExecuting(ActionExecutingContext filterContext)
         {
             if (CurrentAdmin == null)
             {
-                filterContext.Result = new RedirectToRouteResult(
-                    new System.Web.Routing.RouteValueDictionary(new
-                    {
-                        area = "Admin",
-                        controller = "Account",
-                        action = "Login"
-                    }));
+                filterContext.Result = RedirectToAction("Login", "Account", new { area = "Admin" });
                 return;
             }
             ViewBag.CurrentAdmin = CurrentAdmin;

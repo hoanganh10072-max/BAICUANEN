@@ -1,8 +1,9 @@
-using System.Web.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using webcuanen.Models;
 
 namespace webcuanen.Areas.Admin.Controllers
 {
+    [Area("Admin")]
     public class CustomerController : AdminBaseController
     {
         public ActionResult Index()
@@ -13,7 +14,7 @@ namespace webcuanen.Areas.Admin.Controllers
         public ActionResult Detail(int id)
         {
             var kh = KhachHang.GetById(id);
-            if (kh == null) return HttpNotFound();
+            if (kh == null) return NotFound();
             ViewBag.DonHangs = DonHang.GetByKhachHang(id);
             return View(kh);
         }

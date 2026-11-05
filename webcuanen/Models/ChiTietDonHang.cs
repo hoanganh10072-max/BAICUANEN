@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Data;
-using System.Data.SqlClient;
+using MySqlConnector;
 
 namespace webcuanen.Models
 {
@@ -23,7 +23,7 @@ namespace webcuanen.Models
                 @"SELECT ct.MaDH, ct.MaSP, sp.TenSP, sp.HinhAnh, sp.DonVi, ct.SoLuong, ct.DonGia
                   FROM ChiTietDonHang ct INNER JOIN SanPham sp ON ct.MaSP = sp.MaSP
                   WHERE ct.MaDH=@id",
-                new SqlParameter("@id", maDH));
+                new MySqlParameter("@id", maDH));
             foreach (DataRow r in dt.Rows)
             {
                 list.Add(new ChiTietDonHang

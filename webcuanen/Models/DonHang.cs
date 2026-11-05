@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Data;
-using System.Data.SqlClient;
+using MySqlConnector;
 
 namespace webcuanen.Models
 {
@@ -59,9 +59,9 @@ namespace webcuanen.Models
         public static int UpdateAnhBill(int maDH, string anhBill)
         {
             return DbHelper.ExecuteNonQuery(
-                "UPDATE DonHang SET AnhBill=@a, TrangThai=N'Chờ xử lý' WHERE MaDH=@id",
-                new SqlParameter("@a", (object)anhBill ?? DBNull.Value),
-                new SqlParameter("@id", maDH));
+                "UPDATE DonHang SET AnhBill=@a, TrangThai='Chờ xử lý' WHERE MaDH=@id",
+                new MySqlParameter("@a", (object)anhBill ?? DBNull.Value),
+                new MySqlParameter("@id", maDH));
         }
 
         public static List<DonHang> GetAll()
@@ -82,7 +82,7 @@ namespace webcuanen.Models
                 @"SELECT dh.*, kh.HoTen AS TenKH
                   FROM DonHang dh INNER JOIN KhachHang kh ON dh.MaKH = kh.MaKH
                   WHERE dh.MaKH=@id ORDER BY dh.NgayDat DESC",
-                new SqlParameter("@id", maKH));
+                new MySqlParameter("@id", maKH));
             foreach (DataRow r in dt.Rows) list.Add(FromRow(r));
             return list;
         }
@@ -94,7 +94,7 @@ namespace webcuanen.Models
                 @"SELECT dh.*, kh.HoTen AS TenKH
                   FROM DonHang dh INNER JOIN KhachHang kh ON dh.MaKH = kh.MaKH
                   WHERE dh.TrangThai=@t ORDER BY dh.NgayDat DESC",
-                new SqlParameter("@t", trangThai ?? ""));
+                new MySqlParameter("@t", trangThai ?? ""));
             foreach (DataRow r in dt.Rows) list.Add(FromRow(r));
             return list;
         }
@@ -103,7 +103,7 @@ namespace webcuanen.Models
         {
             var o = DbHelper.ExecuteScalar(
                 "SELECT COUNT(*) FROM DonHang WHERE TrangThai=@t",
-                new SqlParameter("@t", trangThai ?? ""));
+                new MySqlParameter("@t", trangThai ?? ""));
             return Convert.ToInt32(o);
         }
 
@@ -113,7 +113,7 @@ namespace webcuanen.Models
                 @"SELECT dh.*, kh.HoTen AS TenKH
                   FROM DonHang dh INNER JOIN KhachHang kh ON dh.MaKH = kh.MaKH
                   WHERE dh.MaDH=@id",
-                new SqlParameter("@id", id));
+                new MySqlParameter("@id", id));
             if (dt.Rows.Count == 0) return null;
             var dh = FromRow(dt.Rows[0]);
             dh.ChiTiet = ChiTietDonHang.GetByDonHang(id);
@@ -129,10 +129,10 @@ namespace webcuanen.Models
                 {
                     try
                     {
-                        var cmd = new SqlCommand(
+                        var cmd = new MySqlCommand(
                             @"INSERT INTO DonHang(MaKH, HoTenNhan, SDTNhan, DiaChiGiao, GhiChu, TongTien, TrangThai)
                               VALUES(@kh, @ht, @sdt, @dc, @gc, @tt, @tth);
-                              SELECT SCOPE_IDENTITY();", conn, tran);
+                              SELECT LAST_INSERT_ID();", conn, tran);
                         cmd.Parameters.AddWithValue("@kh", dh.MaKH);
                         cmd.Parameters.AddWithValue("@ht", dh.HoTenNhan ?? "");
                         cmd.Parameters.AddWithValue("@sdt", dh.SDTNhan ?? "");
@@ -144,7 +144,7 @@ namespace webcuanen.Models
 
                         foreach (var ct in chiTiet)
                         {
-                            var cmdCT = new SqlCommand(
+                            var cmdCT = new MySqlCommand(
                                 @"INSERT INTO ChiTietDonHang(MaDH, MaSP, SoLuong, DonGia)
                                   VALUES(@dh, @sp, @sl, @dg)", conn, tran);
                             cmdCT.Parameters.AddWithValue("@dh", maDH);
@@ -153,7 +153,7 @@ namespace webcuanen.Models
                             cmdCT.Parameters.AddWithValue("@dg", ct.DonGia);
                             cmdCT.ExecuteNonQuery();
 
-                            var cmdUpd = new SqlCommand(
+                            var cmdUpd = new MySqlCommand(
                                 "UPDATE SanPham SET SoLuong = SoLuong - @sl WHERE MaSP=@id", conn, tran);
                             cmdUpd.Parameters.AddWithValue("@sl", ct.SoLuong);
                             cmdUpd.Parameters.AddWithValue("@id", ct.MaSP);
@@ -176,21 +176,21 @@ namespace webcuanen.Models
         {
             return DbHelper.ExecuteNonQuery(
                 "UPDATE DonHang SET TrangThai=@t WHERE MaDH=@id",
-                new SqlParameter("@t", trangThai ?? ""),
-                new SqlParameter("@id", maDH));
+                new MySqlParameter("@t", trangThai ?? ""),
+                new MySqlParameter("@id", maDH));
         }
 
         public static int Delete(int id)
         {
             return DbHelper.ExecuteNonQuery(
                 "DELETE FROM DonHang WHERE MaDH=@id",
-                new SqlParameter("@id", id));
+                new MySqlParameter("@id", id));
         }
 
         public static decimal TongDoanhThu()
         {
             var o = DbHelper.ExecuteScalar(
-                "SELECT ISNULL(SUM(TongTien),0) FROM DonHang WHERE TrangThai=N'Hoàn thành'");
+                "SELECT COALESCE(SUM(TongTien),0) FROM DonHang WHERE TrangThai='Hoàn thành'");
             return Convert.ToDecimal(o);
         }
 
@@ -203,7 +203,7 @@ namespace webcuanen.Models
         public static int DemDonChoXuLy()
         {
             var o = DbHelper.ExecuteScalar(
-                "SELECT COUNT(*) FROM DonHang WHERE TrangThai=N'Chờ xử lý'");
+                "SELECT COUNT(*) FROM DonHang WHERE TrangThai='Chờ xử lý'");
             return Convert.ToInt32(o);
         }
     }

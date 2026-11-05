@@ -1,8 +1,9 @@
-using System.Web.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using webcuanen.Models;
 
 namespace webcuanen.Areas.Admin.Controllers
 {
+    [Area("Admin")]
     public class CategoryController : AdminBaseController
     {
         public ActionResult Index()
@@ -32,7 +33,7 @@ namespace webcuanen.Areas.Admin.Controllers
         public ActionResult Edit(int id)
         {
             var l = LoaiSP.GetById(id);
-            if (l == null) return HttpNotFound();
+            if (l == null) return NotFound();
             return View(l);
         }
 

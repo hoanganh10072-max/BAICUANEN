@@ -1,8 +1,9 @@
-using System.Web.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using webcuanen.Models;
 
 namespace webcuanen.Areas.Admin.Controllers
 {
+    [Area("Admin")]
     public class DashboardController : AdminBaseController
     {
         public ActionResult Index()

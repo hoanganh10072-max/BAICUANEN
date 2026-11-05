@@ -1,8 +1,9 @@
-using System.Web.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using webcuanen.Models;
 
 namespace webcuanen.Areas.User.Controllers
 {
+    [Area("User")]
     public class ProductController : Controller
     {
         public ActionResult Index(int? loai)
@@ -21,7 +22,7 @@ namespace webcuanen.Areas.User.Controllers
         public ActionResult Details(int id)
         {
             var sp = SanPham.GetById(id);
-            if (sp == null) return HttpNotFound();
+            if (sp == null) return NotFound();
             ViewBag.LoaiSPs = LoaiSP.GetAll();
             ViewBag.LienQuan = SanPham.GetByLoai(sp.MaLoai);
             return View(sp);

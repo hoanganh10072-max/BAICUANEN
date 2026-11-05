@@ -1,0 +1,22 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Chạy webcuanen (.NET)",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build webcuanen",
+      "program": "${workspaceFolder}/webcuanen/bin/Debug/net10.0/webcuanen.dll",
+      "cwd": "${workspaceFolder}/webcuanen",
+      "stopAtEntry": false,
+      "env": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "ASPNETCORE_URLS": "http://localhost:5080"
+      },
+      "serverReadyAction": {
+        "action": "openExternally",
+        "pattern": "\\bNow listening on:\\s+(https?://\\S+)"
+      }
+    }
+  ]
+}

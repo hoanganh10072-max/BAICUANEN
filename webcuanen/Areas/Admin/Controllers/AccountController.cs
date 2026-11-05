@@ -1,13 +1,15 @@
-using System.Web.Mvc;
+using Microsoft.AspNetCore.Mvc;
+using webcuanen.Infrastructure;
 using AdminModel = webcuanen.Models.Admin;
 
 namespace webcuanen.Areas.Admin.Controllers
 {
+    [Area("Admin")]
     public class AccountController : Controller
     {
         public ActionResult Login()
         {
-            if (Session["Admin"] != null)
+            if (HttpContext.Session.GetObject<AdminModel>("Admin") != null)
                 return RedirectToAction("Index", "Dashboard");
             return View();
         }
@@ -22,13 +24,13 @@ namespace webcuanen.Areas.Admin.Controllers
                 ViewBag.Error = "Sai tên đăng nhập hoặc mật khẩu!";
                 return View();
             }
-            Session["Admin"] = ad;
+            HttpContext.Session.SetObject("Admin", ad);
             return RedirectToAction("Index", "Dashboard");
         }
 
         public ActionResult Logout()
         {
-            Session.Remove("Admin");
+            HttpContext.Session.Remove("Admin");
             return RedirectToAction("Login");
         }
     }

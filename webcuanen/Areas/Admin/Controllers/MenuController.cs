@@ -1,8 +1,9 @@
-using System.Web.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using webcuanen.Models;
 
 namespace webcuanen.Areas.Admin.Controllers
 {
+    [Area("Admin")]
     public class MenuController : AdminBaseController
     {
         public ActionResult Index()
@@ -32,7 +33,7 @@ namespace webcuanen.Areas.Admin.Controllers
         public ActionResult Edit(int id)
         {
             var m = Menu.GetById(id);
-            if (m == null) return HttpNotFound();
+            if (m == null) return NotFound();
             return View(m);
         }
 

@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Data;
-using System.Data.SqlClient;
+using MySqlConnector;
 
 namespace webcuanen.Models
 {
@@ -47,7 +47,7 @@ namespace webcuanen.Models
         {
             var dt = DbHelper.ExecuteQuery(
                 "SELECT MaMenu, TenMenu, Url, ThuTu, HienThi FROM Menu WHERE MaMenu=@id",
-                new SqlParameter("@id", id));
+                new MySqlParameter("@id", id));
             if (dt.Rows.Count == 0) return null;
             return FromRow(dt.Rows[0]);
         }
@@ -56,28 +56,28 @@ namespace webcuanen.Models
         {
             return DbHelper.ExecuteNonQuery(
                 "INSERT INTO Menu(TenMenu, Url, ThuTu, HienThi) VALUES(@t, @u, @tt, @h)",
-                new SqlParameter("@t", m.TenMenu ?? ""),
-                new SqlParameter("@u", m.Url ?? ""),
-                new SqlParameter("@tt", m.ThuTu),
-                new SqlParameter("@h", m.HienThi));
+                new MySqlParameter("@t", m.TenMenu ?? ""),
+                new MySqlParameter("@u", m.Url ?? ""),
+                new MySqlParameter("@tt", m.ThuTu),
+                new MySqlParameter("@h", m.HienThi));
         }
 
         public static int Update(Menu m)
         {
             return DbHelper.ExecuteNonQuery(
                 "UPDATE Menu SET TenMenu=@t, Url=@u, ThuTu=@tt, HienThi=@h WHERE MaMenu=@id",
-                new SqlParameter("@t", m.TenMenu ?? ""),
-                new SqlParameter("@u", m.Url ?? ""),
-                new SqlParameter("@tt", m.ThuTu),
-                new SqlParameter("@h", m.HienThi),
-                new SqlParameter("@id", m.MaMenu));
+                new MySqlParameter("@t", m.TenMenu ?? ""),
+                new MySqlParameter("@u", m.Url ?? ""),
+                new MySqlParameter("@tt", m.ThuTu),
+                new MySqlParameter("@h", m.HienThi),
+                new MySqlParameter("@id", m.MaMenu));
         }
 
         public static int Delete(int id)
         {
             return DbHelper.ExecuteNonQuery(
                 "DELETE FROM Menu WHERE MaMenu=@id",
-                new SqlParameter("@id", id));
+                new MySqlParameter("@id", id));
         }
     }
 }

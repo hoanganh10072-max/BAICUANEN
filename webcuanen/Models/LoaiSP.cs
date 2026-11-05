@@ -1,5 +1,5 @@
 using System.Collections.Generic;
-using System.Data.SqlClient;
+using MySqlConnector;
 
 namespace webcuanen.Models
 {
@@ -49,7 +49,7 @@ namespace webcuanen.Models
         {
             var dt = DbHelper.ExecuteQuery(
                 "SELECT MaLoai, TenLoai, MoTa FROM LoaiSP WHERE MaLoai=@id",
-                new SqlParameter("@id", id));
+                new MySqlParameter("@id", id));
             if (dt.Rows.Count == 0) return null;
             var r = dt.Rows[0];
             return new LoaiSP
@@ -64,24 +64,24 @@ namespace webcuanen.Models
         {
             return DbHelper.ExecuteNonQuery(
                 "INSERT INTO LoaiSP(TenLoai, MoTa) VALUES(@t, @m)",
-                new SqlParameter("@t", l.TenLoai ?? ""),
-                new SqlParameter("@m", (object)l.MoTa ?? System.DBNull.Value));
+                new MySqlParameter("@t", l.TenLoai ?? ""),
+                new MySqlParameter("@m", (object)l.MoTa ?? System.DBNull.Value));
         }
 
         public static int Update(LoaiSP l)
         {
             return DbHelper.ExecuteNonQuery(
                 "UPDATE LoaiSP SET TenLoai=@t, MoTa=@m WHERE MaLoai=@id",
-                new SqlParameter("@t", l.TenLoai ?? ""),
-                new SqlParameter("@m", (object)l.MoTa ?? System.DBNull.Value),
-                new SqlParameter("@id", l.MaLoai));
+                new MySqlParameter("@t", l.TenLoai ?? ""),
+                new MySqlParameter("@m", (object)l.MoTa ?? System.DBNull.Value),
+                new MySqlParameter("@id", l.MaLoai));
         }
 
         public static int Delete(int id)
         {
             return DbHelper.ExecuteNonQuery(
                 "DELETE FROM LoaiSP WHERE MaLoai=@id",
-                new SqlParameter("@id", id));
+                new MySqlParameter("@id", id));
         }
     }
 }

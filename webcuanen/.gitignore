@@ -1,0 +1,4 @@
+bin/
+obj/
+App_Data/DataProtection-Keys/
+appsettings.Development.json

@@ -1,27 +1,33 @@
-using System.Configuration;
 using System.Data;
-using System.Data.SqlClient;
+using MySqlConnector;
 
 namespace webcuanen.Models
 {
     public static class DbHelper
     {
-        public static string ConnectionString =>
-            ConfigurationManager.ConnectionStrings["WebCuaNenDB"].ConnectionString;
+        private static string _connectionString;
 
-        public static SqlConnection GetConnection()
+        public static void Configure(string connectionString)
         {
-            return new SqlConnection(ConnectionString);
+            _connectionString = connectionString;
         }
 
-        public static DataTable ExecuteQuery(string sql, params SqlParameter[] parameters)
+        public static string ConnectionString => _connectionString
+            ?? throw new System.InvalidOperationException("DbHelper chưa được cấu hình.");
+
+        public static MySqlConnection GetConnection()
+        {
+            return new MySqlConnection(ConnectionString);
+        }
+
+        public static DataTable ExecuteQuery(string sql, params MySqlParameter[] parameters)
         {
             using (var conn = GetConnection())
-            using (var cmd = new SqlCommand(sql, conn))
+            using (var cmd = new MySqlCommand(sql, conn))
             {
                 if (parameters != null) cmd.Parameters.AddRange(parameters);
                 var dt = new DataTable();
-                using (var da = new SqlDataAdapter(cmd))
+                using (var da = new MySqlDataAdapter(cmd))
                 {
                     da.Fill(dt);
                 }
@@ -29,10 +35,10 @@ namespace webcuanen.Models
             }
         }
 
-        public static int ExecuteNonQuery(string sql, params SqlParameter[] parameters)
+        public static int ExecuteNonQuery(string sql, params MySqlParameter[] parameters)
         {
             using (var conn = GetConnection())
-            using (var cmd = new SqlCommand(sql, conn))
+            using (var cmd = new MySqlCommand(sql, conn))
             {
                 if (parameters != null) cmd.Parameters.AddRange(parameters);
                 conn.Open();
@@ -40,10 +46,10 @@ namespace webcuanen.Models
             }
         }
 
-        public static object ExecuteScalar(string sql, params SqlParameter[] parameters)
+        public static object ExecuteScalar(string sql, params MySqlParameter[] parameters)
         {
             using (var conn = GetConnection())
-            using (var cmd = new SqlCommand(sql, conn))
+            using (var cmd = new MySqlCommand(sql, conn))
             {
                 if (parameters != null) cmd.Parameters.AddRange(parameters);
                 conn.Open();
